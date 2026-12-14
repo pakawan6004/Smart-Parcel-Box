@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Parcel Box</title>
+<style>
+:root{--bg:#fff4e6;--card:#fff;--ink:#5a3e2b;--sub:#a58468;--ok:#ff8a5c;--empty:#8ac4a8}
+@media (prefers-color-scheme:dark){:root{--bg:#2a211b;--card:#3a2f27;--ink:#ffe9d6;--sub:#c9a98c}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);font-family:"Prompt","Sarabun",system-ui,sans-serif}
+.card{width:min(380px,92vw);background:var(--card);border-radius:28px;padding:24px;text-align:center;box-shadow:0 10px 30px #0002}
+h1{font-size:1.1rem;margin:0 0 4px}
+.sub{color:var(--sub);font-size:.85rem}
+svg{width:230px;height:230px;margin:8px auto}
+#msg{font-size:1.5rem;font-weight:700;margin:4px 0}
+.pill{display:inline-block;padding:4px 14px;border-radius:99px;font-size:.8rem;color:#fff;background:var(--empty)}
+.has .pill{background:var(--ok)}.off .pill{background:#aaa}
+.has svg{animation:bounce .8s ease-in-out infinite}
+.empty svg{animation:float 3s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-12px)}}
+@keyframes float{50%{transform:translateY(-5px)}}
+.row{display:flex;gap:8px;margin-top:16px}
+input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:2px solid #e9d5c0;background:transparent;color:var(--ink);font-size:.9rem}
+button{padding:10px 14px;border:0;border-radius:12px;background:var(--ok);color:#fff;font-weight:600;cursor:pointer}
+button.alt{background:var(--empty)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="card empty off" id="card">
+  <h1>📦 กล่องพัสดุอัจฉริยะ</h1>
+  <div class="sub" id="dist">รอเชื่อมต่อ…</div>
+
+  <!-- ไม่มีพัสดุ: กล่องเปิดโล่ง ยิ้มหลับสบาย -->
+  <svg id="imgEmpty" viewBox="0 0 200 200">
+    <ellipse cx="100" cy="182" rx="62" ry="8" fill="#0002"/>
+    <path d="M40 90 L22 62 L70 62 L80 90Z" fill="#e0b98a"/>
+    <path d="M160 90 L178 62 L130 62 L120 90Z" fill="#e0b98a"/>
+    <rect x="40" y="86" width="120" height="86" rx="12" fill="#f2cfa0"/>
+    <rect x="40" y="86" width="120" height="14" rx="6" fill="#e0b98a"/>
+    <path d="M72 130 q8 8 16 0" stroke="#5a3e2b" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M112 130 q8 8 16 0" stroke="#5a3e2b" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M92 146 q8 8 16 0" stroke="#5a3e2b" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="62" cy="144" r="8" fill="#ffadad" opacity=".7"/>
+    <circle cx="138" cy="144" r="8" fill="#ffadad" opacity=".7"/>
+    <text x="150" y="50" font-size="18" fill="#8ac4a8">z</text>
+    <text x="164" y="34" font-size="24" fill="#8ac4a8">Z</text>
+  </svg>
+
+  <!-- มีพัสดุ: ก้อนพัสดุหน้าตาดีใจ มีโบว์ -->
+  <svg id="imgHas" class="hide" viewBox="0 0 200 200">
+    <ellipse cx="100" cy="182" rx="62" ry="8" fill="#0002"/>
+    <rect x="36" y="46" width="128" height="124" rx="16" fill="#ffb27a"/>
+    <rect x="90" y="46" width="20" height="124" fill="#ffe08a"/>
+    <path d="M100 46 q-34 -34 -44 -6 q10 14 44 6Z M100 46 q34 -34 44 -6 q-10 14 -44 6Z" fill="#ffe08a"/>
+    <circle cx="100" cy="46" r="8" fill="#ffd05a"/>
+    <circle cx="68" cy="108" r="9" fill="#5a3e2b"/><circle cx="132" cy="108" r="9" fill="#5a3e2b"/>
+    <circle cx="71" cy="105" r="3" fill="#fff"/><circle cx="135" cy="105" r="3" fill="#fff"/>
+    <path d="M82 128 q18 22 36 0Z" fill="#5a3e2b"/>
+    <path d="M92 138 q8 6 16 0" stroke="#ff7a7a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="52" cy="126" r="9" fill="#ff8a8a" opacity=".7"/>
+    <circle cx="148" cy="126" r="9" fill="#ff8a8a" opacity=".7"/>
+    <text x="14" y="60" font-size="22">✨</text><text x="162" y="80" font-size="22">✨</text>
+  </svg>
+
+  <div id="msg">กำลังเชื่อมต่อ…</div>
+  <span class="pill" id="pill">ออฟไลน์</span>
+
+  <div class="row">
+    <input id="ip" placeholder="IP ของ ESP8266 เช่น 192.168.1.50" inputmode="decimal">
+    <button id="go">เชื่อมต่อ</button>
+  </div>
+  <div class="row"><button class="alt" id="demo" style="flex:1">ทดลองดู (โหมดเดโม)</button></div>
+  <div class="sub" style="margin-top:12px">ต้องอยู่ Wi-Fi เดียวกับกล่อง · IP ดูได้จาก Serial Monitor</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let base="",timer=null,demo=false,demoState=false;
+
+try{const s=localStorage.getItem("parcelIp");if(s){$("ip").value=s;}}catch(e){}
+
+function show(state,dist){ // state: true | false | null(offline)
+  const c=$("card");
+  c.className="card "+(state?"has":"empty")+(state===null?" off":"");
+  $("imgHas").classList.toggle("hide",!state);
+  $("imgEmpty").classList.toggle("hide",!!state);
+  if(state===null){$("msg").textContent="เชื่อมต่อไม่ได้";$("pill").textContent="ออฟไลน์";$("dist").textContent="ตรวจสอบ IP และ Wi-Fi";return;}
+  $("msg").textContent=state?"มีพัสดุแล้ว! 🎉":"ยังไม่มีพัสดุนะ";
+  $("pill").textContent=state?"มีพัสดุอยู่ในกล่อง":"กล่องว่าง";
+  $("dist").textContent=dist>0?"ระยะวัดได้ "+dist.toFixed(1)+" ซม.":"";
+}
+
+async function poll(){
+  if(demo)return;
+  try{
+    const ctl=new AbortController();setTimeout(()=>ctl.abort(),3000);
+    const r=await fetch(base+"/status",{signal:ctl.signal});
+    const j=await r.json();
+    show(j.parcel,j.distance);
+  }catch(e){show(null)}
+}
+
+function start(){
+  demo=false;
+  let v=$("ip").value.trim();
+  if(!v)return;
+  base=v.startsWith("http")?v:"http://"+v;
+  try{localStorage.setItem("parcelIp",v)}catch(e){}
+  clearInterval(timer);poll();timer=setInterval(poll,1500);
+}
+
+$("go").onclick=start;
+$("demo").onclick=()=>{demo=true;clearInterval(timer);demoState=!demoState;show(demoState,demoState?8.4:12.1)};
+if($("ip").value)start();else show(false,0),$("pill").textContent="ยังไม่ได้เชื่อมต่อ",$("msg").textContent="ใส่ IP เพื่อเริ่ม";
+</script>
+</body>
+</html>
